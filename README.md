@@ -1,4 +1,10 @@
-# CEN 411 - Introduction to Data Mining Final Project Scraper App
+# dataPull: Trendyol laptop scraper
+
+[![CI](https://github.com/muriarty1893/dataPull/actions/workflows/ci.yml/badge.svg)](https://github.com/muriarty1893/dataPull/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2e7d4f.svg)](LICENSE)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white)
+
+Built as the final project of *CEN 411 Introduction to Data Mining*.
 
 A modular, well-structured scraper for collecting laptop details from Trendyol.com to be used for machine learning price prediction.
 
@@ -25,7 +31,7 @@ A modular, well-structured scraper for collecting laptop details from Trendyol.c
 │           ├── __init__.py        # Config package initializer
 │           └── settings.py        # Configurable settings (don't change the delay numbers!)
 └── output/                        # Directory for output CSV files (created after running the code)
-    └── trendyol_laptops_data.csv  # Scraped data output (created after running the code)
+    └── data_<start>_<end>.csv     # Scraped data output (created after running the code)
 ```
 
 ## Features
@@ -39,36 +45,38 @@ A modular, well-structured scraper for collecting laptop details from Trendyol.c
 - Efficiently handles multiple pages
 - CSV format for easy data analysis
 
+## Installation
+
+```bash
+git clone https://github.com/muriarty1893/dataPull.git
+cd dataPull
+python -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+```
+
 ## Usage
 
-### Basic Usage
+Run it from the repository root and give the range of listing pages to scrape:
 
 ```bash
-python -m scraper_project.main
+python -m scraper_project.main --start 1 --end 5
+python -m scraper_project.main --start 1 --end 5 --debug   # print extra debug information
 ```
 
-### Specifying Page Range
-
-```bash
-python -m scraper_project.main --start-page 1 --end-page 5
-```
-
-### Custom Output File
-
-```bash
-python -m scraper_project.main --output custom_filename.csv
-```
+The data goes to `output/data_<start>_<end>.csv`, with a backup copy saved along the way as
+`output/data_backup_<start>_<end>.csv`. CSV files are git-ignored.
 
 ## Configuration
 
-You can adjust the following settings in `scraper_project/scraper/config/settings.py`:
+`scraper_project/scraper/config/settings.py` holds:
 
-- `BASE_URL`: The base URL to scrape from
-- `START_PAGE`: Default starting page number
-- `END_PAGE`: Default ending page number
-- `MIN_DELAY` and `MAX_DELAY`: Random delay between requests
-- `OUTPUT_FILE`: Default output filename
-- HTML selectors and CSS classes
+- `BASE_URL`: the listing page to scrape (the page number is appended)
+- `MIN_DELAY`, `MAX_DELAY`: random delay between requests
+- `USE_PARALLEL`, `MAX_WORKERS`: parallel product-page requests
+- `SAVE_INTERVAL`, `AUTO_RECOVERY`: periodic saving of partial results
+- the CSS class names used to find products, prices and specifications
+
+When Trendyol changes its page markup, the class names are what needs updating.
 
 ## Output Data
 
@@ -97,17 +105,11 @@ The scraper includes timing utilities to help optimize performance:
 - Average time per page
 - Average time per product
 
-## Installation
+## Scraping responsibly
 
-1. Clone the repository
-2. Install dependencies:
-```bash
-pip install -r requirements.txt
-```
+This is a learning project. Keep page ranges small, keep the delays, and check Trendyol's terms of use and
+`robots.txt` before collecting data; don't republish scraped data.
 
-## Dependencies
+## License
 
-- requests >= 2.32.0
-- pandas >= 2.2.0
-- beautifulsoup4 >= 4.12.0
-- bs4 >= 0.0.1
+[MIT](LICENSE)
